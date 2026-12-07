@@ -1,19 +1,12 @@
-# .github/workflows/deploy.yml
-name: Deploy pages
+# .github/workflows/pr.yml
+name: Build check
 
 on:
-  workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,8 +18,6 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      # Chromium serve a Slidev per esportare i PDF dei deck con `download: true`
+      - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist

@@ -54,16 +54,24 @@ for d in decks/*/; do
   git rm -r -q --ignore-unmatch "$d.github" "$d.devcontainer" "$d.npmrc" \
     "$d"netlify.toml "$d"vercel.json "$d"package-lock.json "$d"slides.md.bkp
 done
-# Ogni deck diventa un workspace: nome npm valido e build in dist/<deck> sotto /slides/<deck>/
+# Ogni deck diventa un workspace: nome npm valido, build in dist/<deck> sotto /slides/<deck>/
+# e solo le dipendenze che la root non fornisce (Slidev e temi sono unici, nella root).
 for d in decks/*/; do
   node -e '
     const fs = require("fs")
     const [file, deck] = process.argv.slice(1)
+    const root = JSON.parse(fs.readFileSync("package.json", "utf8"))
+    const shared = { ...root.dependencies, ...root.devDependencies }
     const pkg = JSON.parse(fs.readFileSync(file, "utf8"))
     pkg.name = `deck-${deck.toLowerCase()}`
     pkg.private = true
     delete pkg.homepage
     pkg.scripts = { ...pkg.scripts, build: `slidev build --base /slides/${deck}/ --out ../../dist/${deck}` }
+    for (const k of ["dependencies", "devDependencies"]) {
+      if (!pkg[k]) continue
+      for (const dep of Object.keys(pkg[k])) if (dep in shared) delete pkg[k][dep]
+      if (!Object.keys(pkg[k]).length) delete pkg[k]
+    }
     fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n")
   ' "${d}package.json" "$(basename "$d")"
 done
@@ -84,12 +92,17 @@ if [[ $ok != [yY] ]]; then
 fi
 
 visibility=$(gh repo view "$OWNER/$REPO" --json visibility -q .visibility | tr '[:upper:]' '[:lower:]')
+description=$(gh repo view "$OWNER/$REPO" --json description -q .description)
 gh repo rename "$REPO-sha256-backup" --repo "$OWNER/$REPO" --yes
-gh repo create "$OWNER/$REPO" "--$visibility"
+gh repo create "$OWNER/$REPO" "--$visibility" --description "$description"
 gh auth setup-git
 
 git remote add origin "$REMOTE"
 git push -u origin main
+
+# GitHub Pages pubblicato dal workflow deploy.yml
+gh api -X POST "repos/$OWNER/$REPO/pages" -f build_type=workflow >/dev/null ||
+  echo "Attenzione: abilita GitHub Pages (sorgente: GitHub Actions) a mano" >&2
 
 hash=$(git ls-remote origin refs/heads/main | cut -f1)
 [[ ${#hash} -eq 40 ]] || { echo "Attenzione: il repo su GitHub non risulta SHA-1 ($hash)" >&2; exit 1; }
