@@ -1,6 +1,17 @@
 <!-- Copiato in ogni deck da scripts/build-site.mjs: Slidev lo unisce al proprio index.html. -->
 <head>
   <meta name="author" content="Valerio Como">
+  <script>
+    // Deep link: site/404.html manda qui /slides/<deck>/?r=<resto>.
+    // Rimette /slides/<deck>/<resto> nell'URL prima che parta il router di Slidev.
+    (function () {
+      var m = /[?&]r=([^&]*)/.exec(location.search)
+      if (m) {
+        var base = location.pathname.replace(/[^/]*$/, '')
+        history.replaceState(null, '', base + decodeURIComponent(m[1]) + location.hash)
+      }
+    })()
+  </script>
 </head>
 <body>
 </body>

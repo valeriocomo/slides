@@ -2,15 +2,20 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <title>Pagina non trovata</title>
+  <title>Page not found</title>
   <script>
-    // GitHub Pages non conosce le route di Slidev (/slides/<deck>/<n>): torna all'inizio del deck.
-    const m = location.pathname.match(/^\/slides\/([^/]+)\//)
-    if (m) location.replace(`/slides/${m[1]}/`)
+    // GitHub Pages usa solo questo 404.html, alla radice del sito /slides/.
+    // Le route di Slidev (/slides/<deck>/<resto>) diventano /slides/<deck>/?r=<resto>:
+    // lo script in shared/index.html rimette l'URL originale prima che parta il router.
+    // Se ?r= c'è già, il deck non esiste: niente redirect, si mostra questa pagina (evita il loop).
+    (function () {
+      var m = location.pathname.match(/^\/slides\/([^/]+)\/?(.*)$/)
+      if (m && !/[?&]r=/.test(location.search)) location.replace('/slides/' + m[1] + '/?r=' + encodeURIComponent(m[2] + location.search) + location.hash)
+    })()
   </script>
 </head>
 <body>
-  <h1>Pagina non trovata</h1>
-  <p><a href="/slides/">Torna all'elenco delle slide</a></p>
+  <h1>Page not found</h1>
+  <p><a href="/slides/">Back to the list of slides</a></p>
 </body>
 </html>
