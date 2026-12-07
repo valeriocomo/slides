@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# generato da scripts/build-site.mjs
+decks/*/index.html

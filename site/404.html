@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Pagina non trovata</title>
+  <script>
+    // GitHub Pages non conosce le route di Slidev (/slides/<deck>/<n>): torna all'inizio del deck.
+    const m = location.pathname.match(/^\/slides\/([^/]+)\//)
+    if (m) location.replace(`/slides/${m[1]}/`)
+  </script>
+</head>
+<body>
+  <h1>Pagina non trovata</h1>
+  <p><a href="/slides/">Torna all'elenco delle slide</a></p>
+</body>
+</html>
