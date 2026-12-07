@@ -1,0 +1,26 @@
+{
+  "name": "slides-built-in-ai-apis",
+  "type": "module",
+  "private": true,
+  "version": "0.3.0",
+  "scripts": {
+    "build": "slidev build",
+    "dev": "slidev --open",
+    "export": "slidev export",
+    "show": "npm exec -c 'slidev \"slides.md\" --port 3030 --remote'",
+    "show:webday2026": "npm exec -c 'slidev \"slides-webday2026.md\" --port 3030 --remote'",
+    "show:prompt-api": "SLIDEV_AUDIENCE=prompt-api npm exec -c 'slidev \"slides-prompt-api.md\" --port 3030 --remote'",
+    "show:stable-apis-demo": "SLIDEV_AUDIENCE=stable-apis-demo npm exec -c 'slidev \"slides-stable-apis-demo.md\" --port 3030 --remote'"
+  },
+  "dependencies": {
+    "@iconify-json/skill-icons": "^1.2.3",
+    "@slidev/cli": "^52.11.3",
+    "@slidev/theme-apple-basic": "^0.25.1",
+    "@slidev/theme-default": "latest",
+    "@slidev/theme-seriph": "latest",
+    "vue": "^3.5.26"
+  },
+  "devDependencies": {
+    "@iconify-json/logos": "^1.2.10"
+  }
+}
