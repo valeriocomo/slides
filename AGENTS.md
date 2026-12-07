@@ -17,6 +17,7 @@ npm run build                            # build every deck + index into dist/
 npm run build -- <name> [<name>...]      # build only these decks (dist/ is not wiped)
 npm run new -- <name> "Talk title"       # scaffold decks/<name> and update package-lock.json
 npm run export -w decks/<name>           # export one deck to PDF
+npm run redirect-old-repos -- --dry-run  # preview turning the old slides-* repos into redirects
 ```
 
 There are no tests or linters. `npm run build` is the check: CI (`.github/workflows/pr.yml`) runs it on PRs to `main`.
@@ -34,6 +35,20 @@ Some decks export a PDF during `slidev build`, which needs Chromium. On a fresh 
   - If `?r=` is already present, the deck doesn't exist and the 404 page is shown instead of redirecting again.
   - Change both files together.
 - **Deploy:** `.github/workflows/deploy.yml` runs on push to `main`: `npm ci`, install Chromium, `npm run build`, then upload `dist/` to Pages, which is set to the "GitHub Actions" source. `npm ci` fails if `package-lock.json` is out of sync, so commit the lockfile after adding a deck or dependency.
+
+## Redirects from the old repos
+
+The old URLs (`https://valeriocomo.github.io/slides-<name>/<rest>`) keep working through a redirect page in each old repo's `gh-pages` branch. The redirect keeps `<rest>`, so links to a single slide still land on that slide.
+
+- **`redirects.json`** maps each old repo to its deck directory. An optional `notBefore` (`YYYY-MM-DD`, Italian time) holds a repo back until that date.
+- **`scripts/redirect-old-repos.mjs`** does the following for each repo:
+  - removes `.github/workflows` from `main` and adds a "moved" notice to its README;
+  - writes the redirect page to `gh-pages` (`index.html`, `404.html`, `.nojekyll`);
+  - points Pages at `gh-pages` and sets the repo's homepage to the new URL;
+  - checks that the old URL serves the redirect, then archives the repo when run with `--archive`.
+
+  Every step is skipped when it is already done, and archived repos are skipped entirely, so it is safe to rerun. Flags: `--dry-run`, `--archive`, `--force` (ignore `notBefore`). It uses `git` and `gh` against the other repos, never this one.
+- **`.github/workflows/redirect-old-repos.yml`** runs the script daily with `--archive`, and on demand (dry run by default). It needs the `OLD_REPOS_TOKEN` secret: a fine-grained token for the `slides-*` repos with write access to Administration, Contents, Pages and Workflows. `GITHUB_TOKEN` can't write to other repos. Delete the workflow once every repo is archived.
 
 ## Deck-specific notes
 

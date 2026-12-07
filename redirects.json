@@ -1,0 +1,9 @@
+{
+  "slides-angular-signals-from-zero-to-hero": { "deck": "angular-signals-from-zero-to-hero" },
+  "slides-brand-new-angular": { "deck": "brand-new-angular" },
+  "slides-built-in-ai-apis": { "deck": "built-in-AI-APIs", "notBefore": "2026-12-13" },
+  "slides-devcontainer": { "deck": "devcontainer" },
+  "slides-microfrontends-in-angular-with-native-federation": { "deck": "microfrontends-in-angular-with-native-federation" },
+  "slides-npm-workspaces-in-15-min": { "deck": "npm-workspaces-in-15-min" },
+  "slides-story-points-vs-hours": { "deck": "story-points-vs-hours" }
+}

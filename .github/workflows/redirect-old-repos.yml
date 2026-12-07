@@ -1,0 +1,58 @@
+# Trasforma i vecchi repo valeriocomo/slides-* in redirect verso questo monorepo
+# (scripts/redirect-old-repos.mjs, repo e date in redirects.json).
+#
+# Gira ogni giorno: i repo già archiviati vengono saltati, quelli con "notBefore"
+# nel futuro vengono rimandati. Quando tutti i repo sono archiviati si può eliminare.
+#
+# Serve il secret OLD_REPOS_TOKEN: un fine-grained token limitato ai repo slides-*,
+# con permessi in scrittura su Administration, Contents, Pages e Workflows.
+name: Redirect vecchi repo
+
+on:
+  schedule:
+    - cron: '17 7 * * *' # ogni giorno alle 8:17 ora italiana (7:17 UTC)
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: Repo separati da spazi (vuoto = tutti quelli di redirects.json)
+        required: false
+        default: ''
+      dry_run:
+        description: Prova senza modificare nulla
+        type: boolean
+        default: true
+      force:
+        description: Ignora la data notBefore
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redirect-old-repos
+  cancel-in-progress: false
+
+jobs:
+  redirect:
+    if: github.repository == 'valeriocomo/slides'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Identità git per i commit nei vecchi repo
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Redirect
+        env:
+          GH_TOKEN: ${{ secrets.OLD_REPOS_TOKEN }}
+          REPOS: ${{ inputs.repos }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "Manca il secret OLD_REPOS_TOKEN"; exit 1; }
+          # nomi validati dallo script contro redirects.json
+          node scripts/redirect-old-repos.mjs --archive $DRY_RUN $FORCE $REPOS
