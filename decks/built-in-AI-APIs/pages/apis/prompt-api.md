@@ -495,7 +495,7 @@ const result = await session.prompt(`
 });
 ```
 
-```javascript
+<!-- ```javascript
 const schema = { /* YesNoResponse */ };
 
 const stream = session.promptStreaming('Is Monet an impressionist artist?', {
@@ -509,7 +509,7 @@ for await (const chunk of stream) {
 
 console.log(JSON.parse(result))
 // { answer: "yes" }
-```
+``` -->
 
 ```javascript
 const result = await session.prompt('Is Monet an impressionist artist?', {
