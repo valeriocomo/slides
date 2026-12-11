@@ -10,4 +10,4 @@ transition: slide-up
 
 🎤 Speaker
 
-📝 Tech writer
+⚙️ Open source contributor
