@@ -35,5 +35,12 @@
 		}
 	},
 
-	"remoteUser": "node"
+	"remoteUser": "node",
+
+	// Token presi dall'ambiente dell'host, per non rifare il login in ogni container.
+	// Se GH_TOKEN è impostato, gh usa quello al posto di gh auth login, con i suoi scope.
+	"remoteEnv": {
+		"GH_TOKEN": "${localEnv:GH_TOKEN}",
+		"CLAUDE_CODE_OAUTH_TOKEN": "${localEnv:CLAUDE_CODE_OAUTH_TOKEN}"
+	}
 }
