@@ -18,8 +18,8 @@
 		}
 	},
 
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// "forwardPorts": [],
+	// Porta del dev server di Slidev (npm run dev -w decks/<name>)
+	"forwardPorts": [3030],
 
 	// Dipendenze npm e Chromium per il build (vedi AGENTS.md)
 	"postCreateCommand": "sh .devcontainer/postCreate.sh",
