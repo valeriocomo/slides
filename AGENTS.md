@@ -48,7 +48,7 @@ The old URLs (`https://valeriocomo.github.io/slides-<name>/<rest>`) keep working
   - checks that the old URL serves the redirect, then archives the repo when run with `--archive`.
 
   Every step is skipped when it is already done, and archived repos are skipped entirely, so it is safe to rerun. Flags: `--dry-run`, `--archive`, `--force` (ignore `notBefore`). It uses `git` and `gh` against the other repos, never this one.
-- **`.github/workflows/redirect-old-repos.yml`** runs the script daily with `--archive`, and on demand (dry run by default). It needs the `OLD_REPOS_TOKEN` secret: a fine-grained token for the `slides-*` repos with write access to Administration, Contents, Pages and Workflows. `GITHUB_TOKEN` can't write to other repos. Delete the workflow once every repo is archived.
+- Run it from a terminal. `gh` must be authenticated with the `workflow` scope (`gh auth refresh -h github.com -s workflow`), otherwise GitHub rejects the push that deletes `.github/workflows` in the old repos.
 
 ## Deck-specific notes
 

@@ -17,7 +17,7 @@
 //   6. con --archive, archivia il repo
 //
 // I repo con "notBefore" nel futuro (data italiana) vengono saltati.
-// Richiede git e gh autenticato (in GitHub Actions: GH_TOKEN). Vedi .github/workflows/redirect-old-repos.yml.
+// Richiede git e gh autenticato con lo scope "workflow" (serve per eliminare .github/workflows nei vecchi repo).
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
