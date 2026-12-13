@@ -22,10 +22,18 @@
 	// "forwardPorts": [],
 
 	// Dipendenze npm e Chromium per il build (vedi AGENTS.md)
-	"postCreateCommand": "sh .devcontainer/postCreate.sh"
+	"postCreateCommand": "sh .devcontainer/postCreate.sh",
 
-	// Configure tool-specific properties.
-	// "customizations": {},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"antfu.slidev",
+				"vue.volar",
+				"github.vscode-pull-request-github",
+				"anthropic.claude-code"
+			]
+		}
+	}
 
 	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
 	// "remoteUser": "root"
