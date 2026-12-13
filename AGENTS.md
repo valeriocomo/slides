@@ -17,7 +17,6 @@ npm run build                            # build every deck + index into dist/
 npm run build -- <name> [<name>...]      # build only these decks (dist/ is not wiped)
 npm run new -- <name> "Talk title"       # scaffold decks/<name> and update package-lock.json
 npm run export -w decks/<name>           # export one deck to PDF
-npm run redirect-old-repos -- --dry-run  # preview turning the old slides-* repos into redirects
 ```
 
 There are no tests or linters. `npm run build` is the check: CI (`.github/workflows/pr.yml`) runs it on PRs to `main`.
@@ -38,17 +37,7 @@ Some decks export a PDF during `slidev build`, which needs Chromium. On a fresh 
 
 ## Redirects from the old repos
 
-The old URLs (`https://valeriocomo.github.io/slides-<name>/<rest>`) keep working through a redirect page in each old repo's `gh-pages` branch. The redirect keeps `<rest>`, so links to a single slide still land on that slide.
-
-- **`redirects.json`** maps each old repo to its deck directory. An optional `notBefore` (`YYYY-MM-DD`, Italian time) holds a repo back until that date.
-- **`scripts/redirect-old-repos.mjs`** does the following for each repo:
-  - removes `.github/workflows` from `main` and adds a "moved" notice to its README;
-  - writes the redirect page to `gh-pages` (`index.html`, `404.html`, `.nojekyll`);
-  - points Pages at `gh-pages` and sets the repo's homepage to the new URL;
-  - checks that the old URL serves the redirect, then archives the repo when run with `--archive`.
-
-  Every step is skipped when it is already done, and archived repos are skipped entirely, so it is safe to rerun. Flags: `--dry-run`, `--archive`, `--force` (ignore `notBefore`). It uses `git` and `gh` against the other repos, never this one.
-- Run it from a terminal. `gh` must be authenticated with the `workflow` scope (`gh auth refresh -h github.com -s workflow`), otherwise GitHub rejects the push that deletes `.github/workflows` in the old repos.
+The old URLs (`https://valeriocomo.github.io/slides-<name>/<rest>`) still work: each old `valeriocomo/slides-<name>` repo serves a redirect page from its `gh-pages` branch, which keeps `<rest>` so links to a single slide still land on that slide. Those repos are archived, so unarchive one before changing its redirect.
 
 ## Deck-specific notes
 
